@@ -25,6 +25,11 @@ func NewHTTPHandler(service *service.BusinessService, errorLogger repository.Err
 	}
 }
 
+// GetService returns the business service instance
+func (h *HTTPHandler) GetService() *service.BusinessService {
+	return h.service
+}
+
 // ProcessRequest handles POST /api/process
 func (h *HTTPHandler) ProcessRequest(c *gin.Context) {
 	var req models.RequestDTO

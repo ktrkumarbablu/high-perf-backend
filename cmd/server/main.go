@@ -28,13 +28,21 @@ func main() {
 	log.Printf("Configuration loaded successfully")
 	log.Printf("Worker pool mode: %s", getPoolMode(cfg.WorkerPool.UseKafka))
 
-	// Initialize repositories
+	// Initialize application repository
 	repo, err := repository.NewPostgresRepository(&cfg.Database)
 	if err != nil {
-		log.Fatalf("Failed to initialize repository: %v", err)
+		log.Fatalf("Failed to initialize application repository: %v", err)
 	}
 	log.Println("Application repository initialized")
 
+	// Seed default data
+	if err := repo.SeedDefaultRoles(context.Background()); err != nil {
+		log.Printf("Failed to seed default roles: %v", err)
+	} else {
+		log.Println("Default roles seeded (if they didn't exist)")
+	}
+
+	// Initialize error logger
 	errorLogger, err := repository.NewErrorLogger(&cfg.Database)
 	if err != nil {
 		log.Fatalf("Failed to initialize error logger: %v", err)

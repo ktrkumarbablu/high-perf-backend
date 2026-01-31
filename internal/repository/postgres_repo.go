@@ -38,7 +38,7 @@ func NewPostgresRepository(cfg *config.DatabaseConfig) (Repository, error) {
 	sqlDB.SetConnMaxLifetime(cfg.ConnMaxLifetime)
 
 	// Auto-migrate the schema
-	if err := db.AutoMigrate(&models.Request{}); err != nil {
+	if err := db.AutoMigrate(&models.Request{}, &models.Role{}); err != nil {
 		return nil, fmt.Errorf("failed to migrate database: %w", err)
 	}
 
@@ -72,6 +72,62 @@ func (r *postgresRepository) ListRequests(ctx context.Context, userID string, li
 
 	err := query.Limit(limit).Offset(offset).Order("created_at DESC").Find(&requests).Error
 	return requests, err
+}
+
+// Role Operations
+
+func (r *postgresRepository) CreateRole(ctx context.Context, role *models.Role) error {
+	return r.db.WithContext(ctx).Create(role).Error
+}
+
+func (r *postgresRepository) GetRoleByID(ctx context.Context, id uint) (*models.Role, error) {
+	var role models.Role
+	err := r.db.WithContext(ctx).First(&role, id).Error
+	if err != nil {
+		return nil, err
+	}
+	return &role, nil
+}
+
+func (r *postgresRepository) GetRoleByName(ctx context.Context, name string) (*models.Role, error) {
+	var role models.Role
+	err := r.db.WithContext(ctx).Where("name = ?", name).First(&role).Error
+	if err != nil {
+		return nil, err
+	}
+	return &role, nil
+}
+
+func (r *postgresRepository) UpdateRole(ctx context.Context, role *models.Role) error {
+	return r.db.WithContext(ctx).Save(role).Error
+}
+
+func (r *postgresRepository) DeleteRole(ctx context.Context, id uint) error {
+	return r.db.WithContext(ctx).Delete(&models.Role{}, id).Error
+}
+
+func (r *postgresRepository) ListRoles(ctx context.Context, limit, offset int) ([]*models.Role, error) {
+	var roles []*models.Role
+	err := r.db.WithContext(ctx).Limit(limit).Offset(offset).Order("id ASC").Find(&roles).Error
+	return roles, err
+}
+
+func (r *postgresRepository) SeedDefaultRoles(ctx context.Context) error {
+	adminRoleName := "Admin"
+	_, err := r.GetRoleByName(ctx, adminRoleName)
+	if err == nil {
+		// Role already exists, skip
+		return nil
+	}
+
+	// Create default Admin role
+	adminRole := &models.Role{
+		Name:        adminRoleName,
+		Description: "Default Administrator Role",
+		IsActive:    true,
+	}
+
+	return r.CreateRole(ctx, adminRole)
 }
 
 func (r *postgresRepository) Ping(ctx context.Context) error {

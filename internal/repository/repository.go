@@ -13,6 +13,15 @@ type Repository interface {
 	UpdateRequest(ctx context.Context, req *models.Request) error
 	ListRequests(ctx context.Context, userID string, limit, offset int) ([]*models.Request, error)
 
+	// Role operations
+	CreateRole(ctx context.Context, role *models.Role) error
+	GetRoleByID(ctx context.Context, id uint) (*models.Role, error)
+	GetRoleByName(ctx context.Context, name string) (*models.Role, error)
+	UpdateRole(ctx context.Context, role *models.Role) error
+	DeleteRole(ctx context.Context, id uint) error
+	ListRoles(ctx context.Context, limit, offset int) ([]*models.Role, error)
+	SeedDefaultRoles(ctx context.Context) error
+
 	// Health check
 	Ping(ctx context.Context) error
 

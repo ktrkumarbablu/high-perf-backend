@@ -41,6 +41,21 @@ func NewHTTPServer(cfg *config.Config, httpHandler *handler.HTTPHandler) *HTTPSe
 		api.GET("/request/:id", httpHandler.GetRequestStatus)
 		api.GET("/metrics", httpHandler.GetMetrics)
 	}
+
+	// API v1 grouping
+	v1 := api.Group("/v1")
+	{
+		roleHandler := handler.NewRoleHandler(httpHandler.GetService())
+		roles := v1.Group("/roles")
+		{
+			roles.POST("", roleHandler.CreateRole)
+			roles.GET("", roleHandler.ListRoles)
+			roles.GET("/:id", roleHandler.GetRole)
+			roles.PUT("/:id", roleHandler.UpdateRole)
+			roles.DELETE("/:id", roleHandler.DeleteRole)
+		}
+	}
+
 	router.GET("/health", httpHandler.HealthCheck)
 
 	// Create TLS config for HTTP/2

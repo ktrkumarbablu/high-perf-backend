@@ -79,6 +79,76 @@ func (s *BusinessService) GetWorkerPoolMetrics() *workerpool.Metrics {
 	return s.workerPool.GetMetrics()
 }
 
+// Role Service Methods
+
+// CreateRole creates a new role
+func (s *BusinessService) CreateRole(ctx context.Context, dto models.RoleDTO) (*models.Role, error) {
+	role := &models.Role{
+		Name:        dto.Name,
+		Description: dto.Description,
+	}
+	if dto.IsActive != nil {
+		role.IsActive = *dto.IsActive
+	} else {
+		role.IsActive = true // Default to true
+	}
+
+	if err := s.repo.CreateRole(ctx, role); err != nil {
+		s.logError(ctx, "db_error", "Failed to create role", err, "", "")
+		return nil, err
+	}
+	return role, nil
+}
+
+// GetRole retrieves a role by ID
+func (s *BusinessService) GetRole(ctx context.Context, id uint) (*models.Role, error) {
+	role, err := s.repo.GetRoleByID(ctx, id)
+	if err != nil {
+		// Don't log "record not found" as system error, usually
+		return nil, err
+	}
+	return role, nil
+}
+
+// ListRoles retrieves a paginated list of roles
+func (s *BusinessService) ListRoles(ctx context.Context, limit, offset int) ([]*models.Role, error) {
+	roles, err := s.repo.ListRoles(ctx, limit, offset)
+	if err != nil {
+		s.logError(ctx, "db_error", "Failed to list roles", err, "", "")
+		return nil, err
+	}
+	return roles, nil
+}
+
+// UpdateRole updates an existing role
+func (s *BusinessService) UpdateRole(ctx context.Context, id uint, dto models.RoleDTO) (*models.Role, error) {
+	role, err := s.repo.GetRoleByID(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+
+	role.Name = dto.Name
+	role.Description = dto.Description
+	if dto.IsActive != nil {
+		role.IsActive = *dto.IsActive
+	}
+
+	if err := s.repo.UpdateRole(ctx, role); err != nil {
+		s.logError(ctx, "db_error", "Failed to update role", err, "", fmt.Sprintf("%d", id))
+		return nil, err
+	}
+	return role, nil
+}
+
+// DeleteRole deletes a role
+func (s *BusinessService) DeleteRole(ctx context.Context, id uint) error {
+	if err := s.repo.DeleteRole(ctx, id); err != nil {
+		s.logError(ctx, "db_error", "Failed to delete role", err, "", fmt.Sprintf("%d", id))
+		return err
+	}
+	return nil
+}
+
 // logError logs an error to the error database
 func (s *BusinessService) logError(ctx context.Context, errorType, message string, err error, userID, requestID string) {
 	errorLog := &models.ErrorLog{

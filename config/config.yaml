@@ -42,6 +42,15 @@ tls:
   key_file: ./certs/server.key
   cert_expiry_days: 365  # Certificate validity period
 
+jwt:
+  secret: "your-256-bit-secret" # Change this in production
+  access_token_expiry: 15m
+  refresh_token_expiry: 720h # 30 days
+
+auth:
+  max_failed_attempts: 5
+  lockout_duration: 15m
+
 logging:
   level: info  # debug, info, warn, error
   format: json # json or text

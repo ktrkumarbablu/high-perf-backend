@@ -8,20 +8,22 @@ import (
 
 // User represents the core user model
 type User struct {
-	ID          uint           `gorm:"primarykey" json:"user_id"`
-	Email       string         `gorm:"size:255;unique;not null" json:"email"`
-	RoleID      uint           `gorm:"not null" json:"role_id"`
-	Role        Role           `gorm:"foreignKey:RoleID" json:"role,omitempty"`
-	Password    string         `gorm:"size:255;null" json:"-"` // Nullable for SSO users, never return in JSON
-	IsActive    bool           `gorm:"default:true" json:"is_active"`
-	IsLocked    bool           `gorm:"default:false" json:"is_locked"`
-	LockReason  string         `gorm:"size:255;null" json:"lock_reason,omitempty"`
-	SSOEnabled  bool           `gorm:"default:false" json:"sso_enabled"`
-	SSOProvider string         `gorm:"size:50;null" json:"sso_provider,omitempty"`
-	LastLoginAt *time.Time     `json:"last_login_at,omitempty"`
-	CreatedAt   time.Time      `json:"created_at"`
-	UpdatedAt   time.Time      `json:"updated_at"`
-	DeletedAt   gorm.DeletedAt `gorm:"index" json:"-"`
+	ID                  uint           `gorm:"primarykey" json:"user_id"`
+	Email               string         `gorm:"size:255;unique;not null" json:"email"`
+	RoleID              uint           `gorm:"not null" json:"role_id"`
+	Role                Role           `gorm:"foreignKey:RoleID" json:"role,omitempty"`
+	Password            string         `gorm:"size:255;null" json:"-"` // Nullable for SSO users, never return in JSON
+	IsActive            bool           `gorm:"default:true" json:"is_active"`
+	IsLocked            bool           `gorm:"default:false" json:"is_locked"`
+	LockReason          string         `gorm:"size:255;null" json:"lock_reason,omitempty"`
+	FailedLoginAttempts int            `gorm:"default:0" json:"-"`
+	LockExpiresAt       *time.Time     `json:"lock_expires_at,omitempty"`
+	SSOEnabled          bool           `gorm:"default:false" json:"sso_enabled"`
+	SSOProvider         string         `gorm:"size:50;null" json:"sso_provider,omitempty"`
+	LastLoginAt         *time.Time     `json:"last_login_at,omitempty"`
+	CreatedAt           time.Time      `json:"created_at"`
+	UpdatedAt           time.Time      `json:"updated_at"`
+	DeletedAt           gorm.DeletedAt `gorm:"index" json:"-"`
 
 	// Relationships
 	UserDetails     *UserDetails             `gorm:"foreignKey:UserID;constraint:OnUpdate:CASCADE,OnDelete:CASCADE;" json:"user_details,omitempty"`

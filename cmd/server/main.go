@@ -8,6 +8,7 @@ import (
 	"high-perf-backend/internal/repository"
 	"high-perf-backend/internal/server"
 	"high-perf-backend/internal/service"
+	"high-perf-backend/internal/utils"
 	"high-perf-backend/internal/workerpool"
 	"log"
 	"sync"
@@ -88,8 +89,11 @@ func main() {
 	}
 	log.Println("Worker pool started")
 
+	// Initialize JWT Manager
+	jwtManager := utils.NewJWTManager(&cfg.JWT)
+
 	// Initialize business service
-	businessService := service.NewBusinessService(repo, errorLogger, pool)
+	businessService := service.NewBusinessService(repo, errorLogger, pool, jwtManager, &cfg.Auth)
 	log.Println("Business service initialized")
 
 	// Initialize handlers

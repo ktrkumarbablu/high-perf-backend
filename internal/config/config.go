@@ -13,6 +13,8 @@ type Config struct {
 	WorkerPool WorkerPoolConfig `mapstructure:"worker_pool"`
 	Kafka      KafkaConfig      `mapstructure:"kafka"`
 	TLS        TLSConfig        `mapstructure:"tls"`
+	JWT        JWTConfig        `mapstructure:"jwt"`
+	Auth       AuthConfig       `mapstructure:"auth"`
 	Logging    LoggingConfig    `mapstructure:"logging"`
 }
 
@@ -62,6 +64,17 @@ type TLSConfig struct {
 	CertFile       string `mapstructure:"cert_file"`
 	KeyFile        string `mapstructure:"key_file"`
 	CertExpiryDays int    `mapstructure:"cert_expiry_days"`
+}
+
+type JWTConfig struct {
+	Secret             string        `mapstructure:"secret"`
+	AccessTokenExpiry  time.Duration `mapstructure:"access_token_expiry"`
+	RefreshTokenExpiry time.Duration `mapstructure:"refresh_token_expiry"`
+}
+
+type AuthConfig struct {
+	MaxFailedAttempts int           `mapstructure:"max_failed_attempts"`
+	LockoutDuration   time.Duration `mapstructure:"lockout_duration"`
 }
 
 type LoggingConfig struct {

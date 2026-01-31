@@ -31,6 +31,13 @@ type Repository interface {
 	ListUsers(ctx context.Context, limit, offset int) ([]*models.User, error)
 	SeedDefaultUsers(ctx context.Context) error
 
+	// Auth operations
+	CreateRefreshToken(ctx context.Context, token *models.RefreshToken) error
+	GetRefreshToken(ctx context.Context, token string) (*models.RefreshToken, error)
+	RevokeRefreshToken(ctx context.Context, token string) error
+	RecallRefreshTokensByUser(ctx context.Context, userID uint) error
+	CreateAuditLog(ctx context.Context, log *models.AuditLog) error
+
 	// Health check
 	Ping(ctx context.Context) error
 

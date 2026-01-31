@@ -45,6 +45,8 @@ func NewPostgresRepository(cfg *config.DatabaseConfig) (Repository, error) {
 		&models.UserDetails{},
 		&models.SecurityQuestionAnswer{},
 		&models.AccountRecovery{},
+		&models.RefreshToken{},
+		&models.AuditLog{},
 	); err != nil {
 		return nil, fmt.Errorf("failed to migrate database: %w", err)
 	}
@@ -242,6 +244,33 @@ func (r *postgresRepository) SeedDefaultUsers(ctx context.Context) error {
 	}
 
 	return nil
+}
+
+// Auth Operations
+
+func (r *postgresRepository) CreateRefreshToken(ctx context.Context, token *models.RefreshToken) error {
+	return r.db.WithContext(ctx).Create(token).Error
+}
+
+func (r *postgresRepository) GetRefreshToken(ctx context.Context, token string) (*models.RefreshToken, error) {
+	var refreshToken models.RefreshToken
+	err := r.db.WithContext(ctx).Where("token = ? AND revoked = ?", token, false).First(&refreshToken).Error
+	if err != nil {
+		return nil, err
+	}
+	return &refreshToken, nil
+}
+
+func (r *postgresRepository) RevokeRefreshToken(ctx context.Context, token string) error {
+	return r.db.WithContext(ctx).Model(&models.RefreshToken{}).Where("token = ?", token).Update("revoked", true).Error
+}
+
+func (r *postgresRepository) RecallRefreshTokensByUser(ctx context.Context, userID uint) error {
+	return r.db.WithContext(ctx).Model(&models.RefreshToken{}).Where("user_id = ?", userID).Update("revoked", true).Error
+}
+
+func (r *postgresRepository) CreateAuditLog(ctx context.Context, log *models.AuditLog) error {
+	return r.db.WithContext(ctx).Create(log).Error
 }
 
 func (r *postgresRepository) Ping(ctx context.Context) error {

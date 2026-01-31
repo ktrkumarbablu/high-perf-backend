@@ -250,6 +250,54 @@ Response:
 curl -k https://localhost:8443/health
 ```
 
+### Authentication API (v1)
+
+Base URL: `https://localhost:8443/api/v1/auth`
+
+#### 1. Sign In
+
+Authenticate a user and receive Access and Refresh tokens.
+
+```bash
+curl -k -X POST https://localhost:8443/api/v1/auth/signin \
+  -H "Content-Type: application/json" \
+  -d '{
+    "email": "admin@example.com",
+    "password": "secret"
+  }'
+```
+
+Response:
+```json
+{
+  "success": true,
+  "message": "Login successful",
+  "data": {
+    "access_token": "eyJhbGciOiJIUz...",
+    "refresh_token": "c383c2a2-...",
+    "expires_in": 900,
+    "token_type": "Bearer"
+  }
+}
+```
+
+#### 2. Sign Out
+
+Invalidate the current session (Access Token required).
+
+```bash
+curl -k -X POST https://localhost:8443/api/v1/auth/signout \
+  -H "Authorization: Bearer <access_token>"
+```
+
+Response:
+```json
+{
+  "success": true,
+  "message": "Logged out successfully"
+}
+```
+
 ### Role Management API (v1)
 
 Base URL: `https://localhost:8443/api/v1/roles`

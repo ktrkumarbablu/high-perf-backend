@@ -42,6 +42,12 @@ func main() {
 		log.Println("Default roles seeded (if they didn't exist)")
 	}
 
+	if err := repo.SeedDefaultUsers(context.Background()); err != nil {
+		log.Printf("Failed to seed default users: %v", err)
+	} else {
+		log.Println("Default users seeded (if they didn't exist)")
+	}
+
 	// Initialize error logger
 	errorLogger, err := repository.NewErrorLogger(&cfg.Database)
 	if err != nil {

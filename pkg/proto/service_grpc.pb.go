@@ -21,7 +21,11 @@ const _ = grpc.SupportPackageIsVersion9
 const (
 	ProcessService_ProcessRequest_FullMethodName   = "/proto.ProcessService/ProcessRequest"
 	ProcessService_GetRequestStatus_FullMethodName = "/proto.ProcessService/GetRequestStatus"
-	ProcessService_HealthCheck_FullMethodName      = "/proto.ProcessService/HealthCheck"
+	ProcessService_CreateUser_FullMethodName       = "/proto.ProcessService/CreateUser"
+	ProcessService_GetUser_FullMethodName          = "/proto.ProcessService/GetUser"
+	ProcessService_ListUsers_FullMethodName        = "/proto.ProcessService/ListUsers"
+	ProcessService_UpdateUser_FullMethodName       = "/proto.ProcessService/UpdateUser"
+	ProcessService_DeleteUser_FullMethodName       = "/proto.ProcessService/DeleteUser"
 )
 
 // ProcessServiceClient is the client API for ProcessService service.
@@ -35,7 +39,12 @@ type ProcessServiceClient interface {
 	// GetRequestStatus retrieves the status of a request
 	GetRequestStatus(ctx context.Context, in *GetRequestStatusReq, opts ...grpc.CallOption) (*GetRequestStatusRes, error)
 	// HealthCheck checks the health of the service
-	HealthCheck(ctx context.Context, in *HealthCheckReq, opts ...grpc.CallOption) (*HealthCheckRes, error)
+	// User Management
+	CreateUser(ctx context.Context, in *CreateUserReq, opts ...grpc.CallOption) (*CreateUserRes, error)
+	GetUser(ctx context.Context, in *GetUserReq, opts ...grpc.CallOption) (*GetUserRes, error)
+	ListUsers(ctx context.Context, in *ListUsersReq, opts ...grpc.CallOption) (*ListUsersRes, error)
+	UpdateUser(ctx context.Context, in *UpdateUserReq, opts ...grpc.CallOption) (*UpdateUserRes, error)
+	DeleteUser(ctx context.Context, in *DeleteUserReq, opts ...grpc.CallOption) (*DeleteUserRes, error)
 }
 
 type processServiceClient struct {
@@ -66,10 +75,50 @@ func (c *processServiceClient) GetRequestStatus(ctx context.Context, in *GetRequ
 	return out, nil
 }
 
-func (c *processServiceClient) HealthCheck(ctx context.Context, in *HealthCheckReq, opts ...grpc.CallOption) (*HealthCheckRes, error) {
+func (c *processServiceClient) CreateUser(ctx context.Context, in *CreateUserReq, opts ...grpc.CallOption) (*CreateUserRes, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(HealthCheckRes)
-	err := c.cc.Invoke(ctx, ProcessService_HealthCheck_FullMethodName, in, out, cOpts...)
+	out := new(CreateUserRes)
+	err := c.cc.Invoke(ctx, ProcessService_CreateUser_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *processServiceClient) GetUser(ctx context.Context, in *GetUserReq, opts ...grpc.CallOption) (*GetUserRes, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetUserRes)
+	err := c.cc.Invoke(ctx, ProcessService_GetUser_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *processServiceClient) ListUsers(ctx context.Context, in *ListUsersReq, opts ...grpc.CallOption) (*ListUsersRes, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListUsersRes)
+	err := c.cc.Invoke(ctx, ProcessService_ListUsers_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *processServiceClient) UpdateUser(ctx context.Context, in *UpdateUserReq, opts ...grpc.CallOption) (*UpdateUserRes, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UpdateUserRes)
+	err := c.cc.Invoke(ctx, ProcessService_UpdateUser_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *processServiceClient) DeleteUser(ctx context.Context, in *DeleteUserReq, opts ...grpc.CallOption) (*DeleteUserRes, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DeleteUserRes)
+	err := c.cc.Invoke(ctx, ProcessService_DeleteUser_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -87,7 +136,12 @@ type ProcessServiceServer interface {
 	// GetRequestStatus retrieves the status of a request
 	GetRequestStatus(context.Context, *GetRequestStatusReq) (*GetRequestStatusRes, error)
 	// HealthCheck checks the health of the service
-	HealthCheck(context.Context, *HealthCheckReq) (*HealthCheckRes, error)
+	// User Management
+	CreateUser(context.Context, *CreateUserReq) (*CreateUserRes, error)
+	GetUser(context.Context, *GetUserReq) (*GetUserRes, error)
+	ListUsers(context.Context, *ListUsersReq) (*ListUsersRes, error)
+	UpdateUser(context.Context, *UpdateUserReq) (*UpdateUserRes, error)
+	DeleteUser(context.Context, *DeleteUserReq) (*DeleteUserRes, error)
 	mustEmbedUnimplementedProcessServiceServer()
 }
 
@@ -104,8 +158,20 @@ func (UnimplementedProcessServiceServer) ProcessRequest(context.Context, *Proces
 func (UnimplementedProcessServiceServer) GetRequestStatus(context.Context, *GetRequestStatusReq) (*GetRequestStatusRes, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetRequestStatus not implemented")
 }
-func (UnimplementedProcessServiceServer) HealthCheck(context.Context, *HealthCheckReq) (*HealthCheckRes, error) {
-	return nil, status.Error(codes.Unimplemented, "method HealthCheck not implemented")
+func (UnimplementedProcessServiceServer) CreateUser(context.Context, *CreateUserReq) (*CreateUserRes, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateUser not implemented")
+}
+func (UnimplementedProcessServiceServer) GetUser(context.Context, *GetUserReq) (*GetUserRes, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetUser not implemented")
+}
+func (UnimplementedProcessServiceServer) ListUsers(context.Context, *ListUsersReq) (*ListUsersRes, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListUsers not implemented")
+}
+func (UnimplementedProcessServiceServer) UpdateUser(context.Context, *UpdateUserReq) (*UpdateUserRes, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdateUser not implemented")
+}
+func (UnimplementedProcessServiceServer) DeleteUser(context.Context, *DeleteUserReq) (*DeleteUserRes, error) {
+	return nil, status.Error(codes.Unimplemented, "method DeleteUser not implemented")
 }
 func (UnimplementedProcessServiceServer) mustEmbedUnimplementedProcessServiceServer() {}
 func (UnimplementedProcessServiceServer) testEmbeddedByValue()                        {}
@@ -164,20 +230,92 @@ func _ProcessService_GetRequestStatus_Handler(srv interface{}, ctx context.Conte
 	return interceptor(ctx, in, info, handler)
 }
 
-func _ProcessService_HealthCheck_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(HealthCheckReq)
+func _ProcessService_CreateUser_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateUserReq)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(ProcessServiceServer).HealthCheck(ctx, in)
+		return srv.(ProcessServiceServer).CreateUser(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: ProcessService_HealthCheck_FullMethodName,
+		FullMethod: ProcessService_CreateUser_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ProcessServiceServer).HealthCheck(ctx, req.(*HealthCheckReq))
+		return srv.(ProcessServiceServer).CreateUser(ctx, req.(*CreateUserReq))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ProcessService_GetUser_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetUserReq)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ProcessServiceServer).GetUser(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ProcessService_GetUser_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ProcessServiceServer).GetUser(ctx, req.(*GetUserReq))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ProcessService_ListUsers_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListUsersReq)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ProcessServiceServer).ListUsers(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ProcessService_ListUsers_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ProcessServiceServer).ListUsers(ctx, req.(*ListUsersReq))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ProcessService_UpdateUser_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateUserReq)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ProcessServiceServer).UpdateUser(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ProcessService_UpdateUser_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ProcessServiceServer).UpdateUser(ctx, req.(*UpdateUserReq))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ProcessService_DeleteUser_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteUserReq)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ProcessServiceServer).DeleteUser(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ProcessService_DeleteUser_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ProcessServiceServer).DeleteUser(ctx, req.(*DeleteUserReq))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -198,8 +336,24 @@ var ProcessService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _ProcessService_GetRequestStatus_Handler,
 		},
 		{
-			MethodName: "HealthCheck",
-			Handler:    _ProcessService_HealthCheck_Handler,
+			MethodName: "CreateUser",
+			Handler:    _ProcessService_CreateUser_Handler,
+		},
+		{
+			MethodName: "GetUser",
+			Handler:    _ProcessService_GetUser_Handler,
+		},
+		{
+			MethodName: "ListUsers",
+			Handler:    _ProcessService_ListUsers_Handler,
+		},
+		{
+			MethodName: "UpdateUser",
+			Handler:    _ProcessService_UpdateUser_Handler,
+		},
+		{
+			MethodName: "DeleteUser",
+			Handler:    _ProcessService_DeleteUser_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

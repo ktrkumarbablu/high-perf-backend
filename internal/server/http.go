@@ -54,6 +54,16 @@ func NewHTTPServer(cfg *config.Config, httpHandler *handler.HTTPHandler) *HTTPSe
 			roles.PUT("/:id", roleHandler.UpdateRole)
 			roles.DELETE("/:id", roleHandler.DeleteRole)
 		}
+
+		userHandler := handler.NewUserHandler(httpHandler.GetService())
+		users := v1.Group("/users")
+		{
+			users.POST("", userHandler.CreateUser)
+			users.GET("", userHandler.ListUsers)
+			users.GET("/:id", userHandler.GetUser)
+			users.PUT("/:id", userHandler.UpdateUser)
+			users.DELETE("/:id", userHandler.DeleteUser)
+		}
 	}
 
 	router.GET("/health", httpHandler.HealthCheck)

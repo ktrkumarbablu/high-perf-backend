@@ -7,6 +7,8 @@ import (
 	"high-perf-backend/internal/repository"
 	"high-perf-backend/internal/workerpool"
 	"log"
+
+	"golang.org/x/crypto/bcrypt"
 )
 
 // BusinessService handles the core business logic
@@ -144,6 +146,120 @@ func (s *BusinessService) UpdateRole(ctx context.Context, id uint, dto models.Ro
 func (s *BusinessService) DeleteRole(ctx context.Context, id uint) error {
 	if err := s.repo.DeleteRole(ctx, id); err != nil {
 		s.logError(ctx, "db_error", "Failed to delete role", err, "", fmt.Sprintf("%d", id))
+		return err
+	}
+	return nil
+}
+
+// User Service Methods
+
+// CreateUser creates a new user with hashed password
+func (s *BusinessService) CreateUser(ctx context.Context, dto models.UserDTO) (*models.User, error) {
+	// Hash password
+	hashedPwd, err := bcrypt.GenerateFromPassword([]byte(dto.Password), bcrypt.DefaultCost)
+	if err != nil {
+		return nil, fmt.Errorf("failed to hash password: %w", err)
+	}
+
+	user := &models.User{
+		Email:      dto.Email,
+		RoleID:     dto.RoleID,
+		Password:   string(hashedPwd),
+		IsActive:   true, // Default
+		SSOEnabled: false,
+		UserDetails: &models.UserDetails{
+			FirstName: dto.FirstName,
+			LastName:  dto.LastName,
+			Phone:     dto.Phone,
+			Address:   dto.Address,
+		},
+	}
+
+	if dto.IsActive != nil {
+		user.IsActive = *dto.IsActive
+	}
+	if dto.SSOEnabled != nil {
+		user.SSOEnabled = *dto.SSOEnabled
+	}
+	if dto.SSOProvider != "" {
+		user.SSOProvider = dto.SSOProvider
+	}
+
+	if err := s.repo.CreateUser(ctx, user); err != nil {
+		s.logError(ctx, "db_error", "Failed to create user", err, "", "")
+		return nil, err
+	}
+	return user, nil
+}
+
+// GetUser retrieves a user by ID
+func (s *BusinessService) GetUser(ctx context.Context, id uint) (*models.User, error) {
+	user, err := s.repo.GetUserByID(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	return user, nil
+}
+
+// ListUsers retrieves a paginated list of users
+func (s *BusinessService) ListUsers(ctx context.Context, limit, offset int) ([]*models.User, error) {
+	users, err := s.repo.ListUsers(ctx, limit, offset)
+	if err != nil {
+		s.logError(ctx, "db_error", "Failed to list users", err, "", "")
+		return nil, err
+	}
+	return users, nil
+}
+
+// UpdateUser updates an existing user
+func (s *BusinessService) UpdateUser(ctx context.Context, id uint, dto models.UserDTO) (*models.User, error) {
+	user, err := s.repo.GetUserByID(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+
+	// Update fields
+	user.Email = dto.Email
+	user.RoleID = dto.RoleID
+
+	if dto.Password != "" {
+		hashedPwd, err := bcrypt.GenerateFromPassword([]byte(dto.Password), bcrypt.DefaultCost)
+		if err != nil {
+			return nil, fmt.Errorf("failed to hash password: %w", err)
+		}
+		user.Password = string(hashedPwd)
+	}
+
+	if dto.IsActive != nil {
+		user.IsActive = *dto.IsActive
+	}
+	if dto.SSOEnabled != nil {
+		user.SSOEnabled = *dto.SSOEnabled
+	}
+	if dto.SSOProvider != "" {
+		user.SSOProvider = dto.SSOProvider
+	}
+
+	// Update UserDetails
+	if user.UserDetails == nil {
+		user.UserDetails = &models.UserDetails{}
+	}
+	user.UserDetails.FirstName = dto.FirstName
+	user.UserDetails.LastName = dto.LastName
+	user.UserDetails.Phone = dto.Phone
+	user.UserDetails.Address = dto.Address
+
+	if err := s.repo.UpdateUser(ctx, user); err != nil {
+		s.logError(ctx, "db_error", "Failed to update user", err, "", fmt.Sprintf("%d", id))
+		return nil, err
+	}
+	return user, nil
+}
+
+// DeleteUser deletes a user
+func (s *BusinessService) DeleteUser(ctx context.Context, id uint) error {
+	if err := s.repo.DeleteUser(ctx, id); err != nil {
+		s.logError(ctx, "db_error", "Failed to delete user", err, "", fmt.Sprintf("%d", id))
 		return err
 	}
 	return nil

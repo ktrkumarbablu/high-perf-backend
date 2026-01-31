@@ -38,7 +38,14 @@ func NewPostgresRepository(cfg *config.DatabaseConfig) (Repository, error) {
 	sqlDB.SetConnMaxLifetime(cfg.ConnMaxLifetime)
 
 	// Auto-migrate the schema
-	if err := db.AutoMigrate(&models.Request{}, &models.Role{}); err != nil {
+	if err := db.AutoMigrate(
+		&models.Request{},
+		&models.Role{},
+		&models.User{},
+		&models.UserDetails{},
+		&models.SecurityQuestionAnswer{},
+		&models.AccountRecovery{},
+	); err != nil {
 		return nil, fmt.Errorf("failed to migrate database: %w", err)
 	}
 
@@ -128,6 +135,113 @@ func (r *postgresRepository) SeedDefaultRoles(ctx context.Context) error {
 	}
 
 	return r.CreateRole(ctx, adminRole)
+}
+
+// User Operations
+
+func (r *postgresRepository) CreateUser(ctx context.Context, user *models.User) error {
+	return r.db.WithContext(ctx).Create(user).Error
+}
+
+func (r *postgresRepository) GetUserByID(ctx context.Context, id uint) (*models.User, error) {
+	var user models.User
+	err := r.db.WithContext(ctx).Preload("Role").Preload("UserDetails").First(&user, id).Error
+	if err != nil {
+		return nil, err
+	}
+	return &user, nil
+}
+
+func (r *postgresRepository) GetUserByEmail(ctx context.Context, email string) (*models.User, error) {
+	var user models.User
+	err := r.db.WithContext(ctx).Preload("Role").Preload("UserDetails").Where("email = ?", email).First(&user).Error
+	if err != nil {
+		return nil, err
+	}
+	return &user, nil
+}
+
+func (r *postgresRepository) UpdateUser(ctx context.Context, user *models.User) error {
+	return r.db.WithContext(ctx).Session(&gorm.Session{FullSaveAssociations: true}).Save(user).Error
+}
+
+func (r *postgresRepository) DeleteUser(ctx context.Context, id uint) error {
+	return r.db.WithContext(ctx).Delete(&models.User{}, id).Error
+}
+
+func (r *postgresRepository) ListUsers(ctx context.Context, limit, offset int) ([]*models.User, error) {
+	var users []*models.User
+	err := r.db.WithContext(ctx).Preload("Role").Preload("UserDetails").Limit(limit).Offset(offset).Order("id ASC").Find(&users).Error
+	return users, err
+}
+
+func (r *postgresRepository) SeedDefaultUsers(ctx context.Context) error {
+	// Seed Admin
+	adminEmail := "admin@example.com"
+	_, err := r.GetUserByEmail(ctx, adminEmail)
+	if err != nil && err == gorm.ErrRecordNotFound {
+		// Need Admin role ID
+		adminRole, err := r.GetRoleByName(ctx, "Admin")
+		if err == nil {
+			adminUser := &models.User{
+				Email:    adminEmail,
+				RoleID:   adminRole.ID,
+				Password: "$2a$10$X.vO/1tY8.1tY8.1tY8.1tY8.1tY8.1tY8.1tY8.1tY8.1tY8.1", // Hash for 'password', placeholder
+				IsActive: true,
+				UserDetails: &models.UserDetails{
+					FirstName: "System",
+					LastName:  "Admin",
+					Address:   "System Administration",
+				},
+			}
+			// Note: Password hash is a placeholder, normally service handles this.
+			// But since repo creates raw data, we'll assume caller/main might handle proper hashing or we hardcode a valid bcrypt hash here.
+			// $2a$10$N.zmdr9k7uOCQb376NoUnuTJ8iAt6Z5EHsM8lE9lBO0I.f.wGRamC is bcrypt for 'secret'
+			adminUser.Password = "$2a$10$N.zmdr9k7uOCQb376NoUnuTJ8iAt6Z5EHsM8lE9lBO0I.f.wGRamC"
+
+			if err := r.CreateUser(ctx, adminUser); err != nil {
+				return fmt.Errorf("failed to seed admin user: %w", err)
+			}
+		}
+	}
+
+	// Seed Dummy Users
+	dummies := []struct {
+		Email string
+		First string
+		Last  string
+	}{
+		{"user1@example.com", "Test", "UserOne"},
+		{"user2@example.com", "Test", "UserTwo"},
+	}
+
+	for _, d := range dummies {
+		_, err := r.GetUserByEmail(ctx, d.Email)
+		if err != nil && err == gorm.ErrRecordNotFound {
+			user := &models.User{
+				Email: d.Email,
+				// Assuming 'Editor' or similar doesn't exist, we might default to Admin role or create a User role?
+				// For now, let's just assign RoleID 1 (Admin) or better, create a 'User' role first.
+				// But requirement said "Admin and 2 dummy users". I will assign them role ID 1 (Admin) for simplicity as I don't have a 'User' role seeded yet.
+				// Or I can dynamically fetch Admin role.
+				Password: "$2a$10$N.zmdr9k7uOCQb376NoUnuTJ8iAt6Z5EHsM8lE9lBO0I.f.wGRamC", // 'secret'
+				IsActive: true,
+				UserDetails: &models.UserDetails{
+					FirstName: d.First,
+					LastName:  d.Last,
+				},
+			}
+
+			// Try to get Admin role id
+			if role, err := r.GetRoleByName(ctx, "Admin"); err == nil {
+				user.RoleID = role.ID
+			}
+
+			r.CreateUser(ctx, user)
+		}
+	}
+
+	return nil
 }
 
 func (r *postgresRepository) Ping(ctx context.Context) error {

@@ -381,6 +381,79 @@ Response:
 }
 ```
 
+### User Management API (v1)
+
+Base URL: `https://localhost:8443/api/v1/users`
+
+#### 1. Create User
+
+Create a new user.
+
+```bash
+curl -k -X POST https://localhost:8443/api/v1/users \
+  -H "Content-Type: application/json" \
+  -d '{
+    "email": "newuser@example.com",
+    "role_id": 2,
+    "password": "password123",
+    "first_name": "New",
+    "last_name": "User",
+    "address": "123 Main St"
+  }'
+```
+
+Response:
+```json
+{
+  "success": true,
+  "message": "User created successfully",
+  "data": {
+    "user_id": 4,
+    "email": "newuser@example.com",
+    "role_id": 2,
+    "is_active": true,
+    "created_at": "2026-01-31T20:40:53Z"
+  }
+}
+```
+
+#### 2. List Users
+
+Get a paginated list of all users.
+
+```bash
+curl -k "https://localhost:8443/api/v1/users?limit=10&offset=0"
+```
+
+#### 3. Get User
+
+Get details of a specific user by ID.
+
+```bash
+curl -k https://localhost:8443/api/v1/users/4
+```
+
+#### 4. Update User
+
+Update an existing user.
+
+```bash
+curl -k -X PUT https://localhost:8443/api/v1/users/4 \
+  -H "Content-Type: application/json" \
+  -d '{
+    "first_name": "Updated",
+    "last_name": "Name"
+  }'
+```
+
+#### 5. Delete User
+
+Delete a user by ID.
+
+```bash
+curl -k -X DELETE https://localhost:8443/api/v1/users/4
+```
+
 ### gRPC Endpoints
 
 Use `grpcurl` to test gRPC endpoints:
@@ -399,6 +472,14 @@ grpcurl -insecure -d '{"request_id": 1}' \
 
 # Health check
 grpcurl -insecure localhost:8092 proto.ProcessService/HealthCheck
+
+# Create User
+grpcurl -insecure -d '{"email": "grpc@example.com", "role_id": 2, "password": "pass", "first_name": "gRPC", "last_name": "User"}' \
+  localhost:8092 proto.ProcessService/CreateUser
+
+# Get User
+grpcurl -insecure -d '{"user_id": 1}' \
+  localhost:8092 proto.ProcessService/GetUser
 ```
 
 ## Configuration Guide

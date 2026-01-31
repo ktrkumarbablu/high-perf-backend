@@ -22,6 +22,15 @@ type Repository interface {
 	ListRoles(ctx context.Context, limit, offset int) ([]*models.Role, error)
 	SeedDefaultRoles(ctx context.Context) error
 
+	// User operations
+	CreateUser(ctx context.Context, user *models.User) error
+	GetUserByID(ctx context.Context, id uint) (*models.User, error)
+	GetUserByEmail(ctx context.Context, email string) (*models.User, error)
+	UpdateUser(ctx context.Context, user *models.User) error
+	DeleteUser(ctx context.Context, id uint) error
+	ListUsers(ctx context.Context, limit, offset int) ([]*models.User, error)
+	SeedDefaultUsers(ctx context.Context) error
+
 	// Health check
 	Ping(ctx context.Context) error
 

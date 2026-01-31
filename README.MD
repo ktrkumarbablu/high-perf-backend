@@ -250,6 +250,137 @@ Response:
 curl -k https://localhost:8443/health
 ```
 
+### Role Management API (v1)
+
+Base URL: `https://localhost:8443/api/v1/roles`
+
+#### 1. Create Role
+
+Create a new user role.
+
+```bash
+curl -k -X POST https://localhost:8443/api/v1/roles \
+  -H "Content-Type: application/json" \
+  -d '{
+    "role_name": "Editor",
+    "role_description": "Content Editor",
+    "is_active": true
+  }'
+```
+
+Response:
+```json
+{
+  "success": true,
+  "message": "Role created successfully",
+  "data": {
+    "role_id": 1,
+    "role_name": "Editor",
+    "role_description": "Content Editor",
+    "is_active": true,
+    "created_date": "2026-01-31T20:00:00Z",
+    "updated_time": "2026-01-31T20:00:00Z"
+  }
+}
+```
+
+#### 2. List Roles
+
+Get a paginated list of all roles.
+
+```bash
+curl -k "https://localhost:8443/api/v1/roles?limit=10&offset=0"
+```
+
+Response:
+```json
+{
+  "success": true,
+  "message": "Roles retrieved successfully",
+  "data": [
+    {
+      "role_id": 1,
+      "role_name": "Admin",
+      "role_description": "Default Administrator Role",
+      "is_active": true,
+      "created_date": "2026-01-31T20:00:00Z",
+      "updated_time": "2026-01-31T20:00:00Z"
+    }
+  ]
+}
+```
+
+#### 3. Get Role
+
+Get details of a specific role by ID.
+
+```bash
+curl -k https://localhost:8443/api/v1/roles/1
+```
+
+Response:
+```json
+{
+  "success": true,
+  "message": "Role retrieved successfully",
+  "data": {
+    "role_id": 1,
+    "role_name": "Admin",
+    "role_description": "Default Administrator Role",
+    "is_active": true,
+    "created_date": "2026-01-31T20:00:00Z",
+    "updated_time": "2026-01-31T20:00:00Z"
+  }
+}
+```
+
+#### 4. Update Role
+
+Update an existing role.
+
+```bash
+curl -k -X PUT https://localhost:8443/api/v1/roles/1 \
+  -H "Content-Type: application/json" \
+  -d '{
+    "role_name": "Super Admin",
+    "role_description": "Updated Description",
+    "is_active": true
+  }'
+```
+
+Response:
+```json
+{
+  "success": true,
+  "message": "Role updated successfully",
+  "data": {
+    "role_id": 1,
+    "role_name": "Super Admin",
+    "role_description": "Updated Description",
+    "is_active": true,
+    "created_date": "2026-01-31T20:00:00Z",
+    "updated_time": "2026-01-31T20:05:00Z"
+  }
+}
+```
+
+#### 5. Delete Role
+
+Delete a role by ID.
+
+```bash
+curl -k -X DELETE https://localhost:8443/api/v1/roles/1
+```
+
+Response:
+```json
+{
+  "success": true,
+  "message": "Role deleted successfully",
+  "data": null
+}
+```
+
 ### gRPC Endpoints
 
 Use `grpcurl` to test gRPC endpoints:

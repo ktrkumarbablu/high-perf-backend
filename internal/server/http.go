@@ -70,6 +70,14 @@ func NewHTTPServer(cfg *config.Config, httpHandler *handler.HTTPHandler) *HTTPSe
 				auth.POST("/refresh", authHandler.RefreshToken)
 			}
 
+			// Audit Logs - Admin only
+			auditGroup := v1.Group("/audit-logs")
+			auditGroup.Use(mw.AuthMiddleware())
+			auditGroup.Use(mw.RBACMiddleware(1)) // Admin only
+			{
+				auditGroup.GET("", authHandler.GetAuditLogs)
+			}
+
 			// Role Routes - Protected (Admin only)
 			// Assuming AuthMiddleware sets context, RBAC checks it
 			// 1 = Admin Role ID

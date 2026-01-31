@@ -273,6 +273,12 @@ func (r *postgresRepository) CreateAuditLog(ctx context.Context, log *models.Aud
 	return r.db.WithContext(ctx).Create(log).Error
 }
 
+func (r *postgresRepository) ListAuditLogs(ctx context.Context, limit, offset int) ([]*models.AuditLog, error) {
+	var logs []*models.AuditLog
+	err := r.db.WithContext(ctx).Limit(limit).Offset(offset).Order("created_at DESC").Find(&logs).Error
+	return logs, err
+}
+
 func (r *postgresRepository) Ping(ctx context.Context) error {
 	sqlDB, err := r.db.DB()
 	if err != nil {

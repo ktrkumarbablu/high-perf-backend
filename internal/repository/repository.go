@@ -37,6 +37,7 @@ type Repository interface {
 	RevokeRefreshToken(ctx context.Context, token string) error
 	RecallRefreshTokensByUser(ctx context.Context, userID uint) error
 	CreateAuditLog(ctx context.Context, log *models.AuditLog) error
+	ListAuditLogs(ctx context.Context, limit, offset int) ([]*models.AuditLog, error)
 
 	// Health check
 	Ping(ctx context.Context) error

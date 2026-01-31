@@ -449,6 +449,11 @@ func (s *BusinessService) logAudit(ctx context.Context, userID uint, action mode
 	})
 }
 
+// GetAuditLogs retrieves a paginated list of audit logs
+func (s *BusinessService) GetAuditLogs(ctx context.Context, limit, offset int) ([]*models.AuditLog, error) {
+	return s.repo.ListAuditLogs(ctx, limit, offset)
+}
+
 // logError logs an error to the error database
 func (s *BusinessService) logError(ctx context.Context, errorType, message string, err error, userID, requestID string) {
 	errorLog := &models.ErrorLog{

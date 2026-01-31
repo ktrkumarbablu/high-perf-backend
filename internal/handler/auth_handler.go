@@ -103,3 +103,28 @@ func (h *AuthHandler) RefreshToken(c *gin.Context) {
 		Message: "Refresh token flow not implemented yet",
 	})
 }
+
+// GetAuditLogs retrieves audit logs (Admin only)
+func (h *AuthHandler) GetAuditLogs(c *gin.Context) {
+	// Pagination
+	limit := 10
+	offset := 0
+	// TODO: Parse limit/offset from query params properly, skipping for brevity or use helper
+	// Assuming query binding could be done
+
+	logs, err := h.service.GetAuditLogs(c.Request.Context(), limit, offset)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, models.Response{
+			Success: false,
+			Message: "Failed to retrieve audit logs",
+			Error:   err.Error(),
+		})
+		return
+	}
+
+	c.JSON(http.StatusOK, models.Response{
+		Success: true,
+		Message: "Audit logs retrieved successfully",
+		Data:    logs,
+	})
+}

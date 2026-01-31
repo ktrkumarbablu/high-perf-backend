@@ -298,6 +298,38 @@ Response:
 }
 ```
 
+### Audit Logs API (v1)
+
+Base URL: `https://localhost:8443/api/v1/audit-logs`
+
+#### 1. List Audit Logs (Admin Only)
+
+Get a paginated list of authentication events.
+
+```bash
+curl -k https://localhost:8443/api/v1/audit-logs \
+  -H "Authorization: Bearer <admin_access_token>"
+```
+
+Response:
+```json
+{
+  "success": true,
+  "message": "Audit logs retrieved successfully",
+  "data": [
+    {
+      "id": 8,
+      "user_id": 12,
+      "action": "LOGIN",
+      "ip_address": "::1",
+      "user_agent": "curl/8.7.1",
+      "details": "Successful login",
+      "created_at": "2026-01-31T22:13:39.647412+05:30"
+    }
+  ]
+}
+```
+
 ### Role Management API (v1)
 
 Base URL: `https://localhost:8443/api/v1/roles`

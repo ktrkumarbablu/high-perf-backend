@@ -1,0 +1,46 @@
+syntax = "proto3";
+
+package proto;
+
+option go_package = "high-perf-backend/pkg/proto";
+
+// ProcessService handles request processing via gRPC
+service ProcessService {
+  // ProcessRequest processes a single request
+  rpc ProcessRequest(ProcessRequestReq) returns (ProcessRequestRes);
+  
+  // GetRequestStatus retrieves the status of a request
+  rpc GetRequestStatus(GetRequestStatusReq) returns (GetRequestStatusRes);
+  
+  // HealthCheck checks the health of the service
+  rpc HealthCheck(HealthCheckReq) returns (HealthCheckRes);
+}
+
+message ProcessRequestReq {
+  string user_id = 1;
+  string data = 2;
+}
+
+message ProcessRequestRes {
+  bool success = 1;
+  string message = 2;
+  uint32 request_id = 3;
+}
+
+message GetRequestStatusReq {
+  uint32 request_id = 1;
+}
+
+message GetRequestStatusRes {
+  bool success = 1;
+  string status = 2;
+  string result = 3;
+  string message = 4;
+}
+
+message HealthCheckReq {}
+
+message HealthCheckRes {
+  bool healthy = 1;
+  string message = 2;
+}

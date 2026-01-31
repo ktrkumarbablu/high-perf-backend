@@ -1,0 +1,47 @@
+server:
+  http_port: 8443
+  grpc_port: 8092
+  read_timeout: 30s
+  write_timeout: 30s
+  shutdown_timeout: 30s
+
+database:
+  host: localhost
+  port: 5437
+  app_database: app_db
+  error_database: error_log_db
+  username: postgres
+  password: postgres
+  max_open_conns: 25
+  max_idle_conns: 5
+  conn_max_lifetime: 5m
+
+worker_pool:
+  use_kafka: false  # Set to true to use Kafka, false for memory-based pool
+  min_workers: 2
+  max_workers: 20
+  scale_up_threshold: 0.8    # Scale up when queue is 80% full
+  scale_down_threshold: 0.2  # Scale down when queue is 20% full
+  scale_interval: 10s        # Check scaling every 10 seconds
+  queue_size: 1000           # For memory-based pool
+  worker_timeout: 30s
+
+kafka:
+  brokers:
+    - localhost:9092
+  topic: worker-tasks
+  dead_letter_topic: worker-tasks-dlq
+  consumer_group: worker-pool-consumers
+  max_retries: 3
+  session_timeout: 10s
+  partition_count: 3
+  replication_factor: 1
+
+tls:
+  cert_file: ./certs/server.crt
+  key_file: ./certs/server.key
+  cert_expiry_days: 365  # Certificate validity period
+
+logging:
+  level: info  # debug, info, warn, error
+  format: json # json or text
